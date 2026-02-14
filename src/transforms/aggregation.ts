@@ -12,9 +12,11 @@ import { buildArrayAgg } from './aggregations/array_agg';
 import { buildAvg } from './aggregations/avg';
 import { Selection } from './selection';
 import { buildCtx, withSelection } from '../parser/context';
-import { buildJsonAgg } from './aggregations/json_aggs';
+import { buildJsonAgg, buildJsonObjectAgg } from './aggregations/json_aggs';
 import { nullIsh } from '../utils';
 import { buildBoolAgg } from './aggregations/bool-aggregs';
+import { buildStringAgg } from './aggregations/string_agg';
+import { buildBitAgg } from './aggregations/bit-aggregs';
 
 export const aggregationFunctions = new Set([
     'array_agg',
@@ -67,6 +69,7 @@ interface AggregationInstance {
     id: symbol;
     computer: AggregationComputer;
     distinct: IValue[] | nil;
+    filter: IValue | nil;
 }
 
 function isIntegralType(value: any): boolean {
@@ -170,6 +173,10 @@ export class Aggregation extends TransformBase implements _ISelection, _IAggrega
             return null;
         }
         const aggs = [...this.aggregations.values()];
+        // cannot shortcut when any aggregation has a FILTER clause
+        if (aggs.some(x => x.filter)) {
+            return null;
+        }
         const allByGroup = !aggs.some(x => !x.computer.computeFromIndex);
 
         if (!allByGroup) {
@@ -237,6 +244,13 @@ export class Aggregation extends TransformBase implements _ISelection, _IAggrega
                 if (!g.computer) {
                     continue;
                 }
+                // apply FILTER (WHERE ...) clause — skip items that don't match
+                if (g.instance.filter) {
+                    const filterResult = g.instance.filter.get(item, t);
+                    if (filterResult !== true) {
+                        continue;
+                    }
+                }
                 if (g.instance.distinct) {
                     const distinctValues = g.instance.distinct.map(x => x.get(item, t));
                     if (distinctValues.length === 1 && nullIsh(distinctValues[0])) {
@@ -297,8 +311,12 @@ export class Aggregation extends TransformBase implements _ISelection, _IAggrega
         if (this.groupByMapping.size) {
             return null;
         }
-        // check if all selected aggregations can be computed directly (typically: count(*))
+        // cannot shortcut when any aggregation has a FILTER clause
         const aggs = [...this.aggregations.values()];
+        if (aggs.some(x => x.filter)) {
+            return null;
+        }
+        // check if all selected aggregations can be computed directly (typically: count(*))
         const allNoGroup = !aggs.some(x => !x.computer.computeNoGroup);
         if (!allNoGroup) {
             return null;
@@ -346,11 +364,17 @@ export class Aggregation extends TransformBase implements _ISelection, _IAggrega
             }
         }
 
+        let filter: IValue | null = null;
+        if (call.filter) {
+            filter = buildValue(call.filter);
+        }
+
         this.aggregations.set(hashed, {
             id,
             getter,
             computer: got,
             distinct,
+            filter,
         });
         return getter;
     }
@@ -373,7 +397,16 @@ export class Aggregation extends TransformBase implements _ISelection, _IAggrega
                 return buildJsonAgg(this.base, call, name);
             case 'bool_and':
             case 'bool_or':
-                return buildBoolAgg(this.base, call, name);
+            case 'every':
+                return buildBoolAgg(this.base, call, name === 'every' ? 'bool_and' : name);
+            case 'string_agg':
+                return buildStringAgg(this.base, call);
+            case 'json_object_agg':
+            case 'jsonb_object_agg':
+                return buildJsonObjectAgg(this.base, call, name as any);
+            case 'bit_and':
+            case 'bit_or':
+                return buildBitAgg(this.base, call, name);
             default:
                 throw new NotSupported('aggregation function ' + name);
         }
