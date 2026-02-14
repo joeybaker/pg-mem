@@ -123,7 +123,7 @@ export function setupPgCatalog(db: _IDb) {
         name: 'col_description',
         args: [DataType.integer, DataType.integer],
         returns: DataType.text,
-        implementation: x => 'Fake description provided by pg-mem',
+        implementation: () => null,
     });
 
     registerCommonOperators(catalog);

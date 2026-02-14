@@ -1,6 +1,12 @@
 import { Types } from '../datatypes';
-import { FunctionDefinition } from '../interfaces';
+import { FunctionDefinition, QueryError } from '../interfaces';
 import { DataType } from '../interfaces-private';
+
+const knownSettings: Record<string, string> = {
+    'server_version': '14.0',
+    'server_version_num': '140000',
+    'standard_conforming_strings': 'on',
+};
 
 export const systemFunctions: FunctionDefinition[] = [
     {
@@ -19,13 +25,6 @@ export const systemFunctions: FunctionDefinition[] = [
     {
         name: 'obj_description',
         args: [Types.regclass],
-        returns: Types.text(),
-        allowNullArguments: true,
-        implementation: () => null,
-    },
-    {
-        name: 'col_description',
-        args: [Types.regclass, DataType.integer],
         returns: Types.text(),
         allowNullArguments: true,
         implementation: () => null,
@@ -79,16 +78,11 @@ export const systemFunctions: FunctionDefinition[] = [
         returns: Types.text(),
         allowNullArguments: true,
         implementation: (name: string) => {
-            switch (name) {
-                case 'server_version':
-                    return '14.0';
-                case 'server_version_num':
-                    return '140000';
-                case 'standard_conforming_strings':
-                    return 'on';
-                default:
-                    return null;
+            const val = knownSettings[name];
+            if (val !== undefined) {
+                return val;
             }
+            throw new QueryError(`unrecognized configuration parameter "${name}"`, '42704');
         },
     },
     {
@@ -96,17 +90,15 @@ export const systemFunctions: FunctionDefinition[] = [
         args: [DataType.text, DataType.bool],
         returns: Types.text(),
         allowNullArguments: true,
-        implementation: (name: string, _missingOk: boolean) => {
-            switch (name) {
-                case 'server_version':
-                    return '14.0';
-                case 'server_version_num':
-                    return '140000';
-                case 'standard_conforming_strings':
-                    return 'on';
-                default:
-                    return null;
+        implementation: (name: string, missingOk: boolean) => {
+            const val = knownSettings[name];
+            if (val !== undefined) {
+                return val;
             }
+            if (missingOk) {
+                return null;
+            }
+            throw new QueryError(`unrecognized configuration parameter "${name}"`, '42704');
         },
     },
 ]

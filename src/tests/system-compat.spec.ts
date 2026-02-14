@@ -27,10 +27,9 @@ describe('System functions', () => {
 
     // ========== col_description ==========
 
-    it('col_description does not throw', () => {
-        // pre-existing implementation returns a fake string
+    it('col_description returns null', () => {
         const result = one(`SELECT col_description(0, 1)`);
-        expect(result.col_description).toBeDefined();
+        expect(result.col_description).toBeNull();
     });
 
     // ========== shobj_description ==========
@@ -89,8 +88,16 @@ describe('System functions', () => {
         expect(one(`SELECT current_setting('standard_conforming_strings')`)).toEqual({ current_setting: 'on' });
     });
 
-    it('current_setting unknown key returns null', () => {
+    it('current_setting unknown key with missing_ok returns null', () => {
         expect(one(`SELECT current_setting('nonexistent', true)`)).toEqual({ current_setting: null });
+    });
+
+    it('current_setting unknown key without missing_ok throws', () => {
+        expect(() => one(`SELECT current_setting('nonexistent')`)).toThrow(/unrecognized configuration parameter/);
+    });
+
+    it('current_setting unknown key with missing_ok=false throws', () => {
+        expect(() => one(`SELECT current_setting('nonexistent', false)`)).toThrow(/unrecognized configuration parameter/);
     });
 
     // ========== pg_views ==========

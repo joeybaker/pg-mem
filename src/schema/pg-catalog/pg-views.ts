@@ -18,7 +18,13 @@ export class PgViewsTable extends ReadOnlyTable implements _ITable {
     };
 
     entropy(): number {
-        return 0;
+        let count = 0;
+        for (const schema of this.db.listSchemas()) {
+            for (const _ of schema.listViews()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     *enumerate() {

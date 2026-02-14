@@ -5,7 +5,9 @@ import { ReadOnlyTable } from '../readonly-table';
 
 const IS_PG_TYPE = Symbol('_is_pg_type');
 
-// Built-in PostgreSQL type entries with real OIDs
+// Built-in PostgreSQL type entries with real OIDs.
+// Static list — user-created types (e.g. custom enums) won't appear here.
+// A future improvement could merge these with the schema's type registry.
 const builtinTypes: Array<{
     oid: number;
     typname: string;
