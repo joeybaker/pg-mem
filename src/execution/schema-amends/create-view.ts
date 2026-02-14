@@ -1,5 +1,5 @@
 import { _Transaction, asTable, _ISchema, NotSupported, CreateIndexColDef, _ITable, CreateIndexDef, _IStatement, _IStatementExecutor, asView, _IView, QueryError } from '../../interfaces-private';
-import { CreateViewStatement, SelectedColumn } from 'pgsql-ast-parser';
+import { CreateViewStatement, SelectedColumn, toSql } from 'pgsql-ast-parser';
 import { ExecHelper } from '../exec-utils';
 import { ignore } from '../../utils';
 import { View } from '../../schema/view';
@@ -39,7 +39,13 @@ export class CreateView extends ExecHelper implements _IStatementExecutor {
             }));
         }
 
-        this.toRegister = new View(this.schema, p.name.name, view);
+        let definition: string | null = null;
+        try {
+            definition = toSql.statement(p.query);
+        } catch {
+            // best-effort: some AST nodes may not round-trip through toSql
+        }
+        this.toRegister = new View(this.schema, p.name.name, view, definition);
     }
 
     execute(t: _Transaction) {

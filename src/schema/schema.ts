@@ -1,5 +1,5 @@
 import { ISchema, DataType, IType, RelationNotFound, Schema, QueryResult, SchemaField, nil, FunctionDefinition, PermissionDeniedError, TypeNotFound, ArgDefDetails, IEquivalentType, QueryInterceptor, ISubscription, QueryError, typeDefToStr, OperatorDefinition, QueryOrAst, IPreparedQuery } from '../interfaces';
-import { _IDb, _ISelection, _ISchema, _Transaction, _ITable, _SelectExplanation, _Explainer, IValue, _IIndex, _IType, _IRelation, QueryObjOpts, _ISequence, _INamedIndex, RegClass, Reg, TypeQuery, asType, _ArgDefDetails, BeingCreated, _FunctionDefinition, _OperatorDefinition } from '../interfaces-private';
+import { _IDb, _ISelection, _ISchema, _Transaction, _ITable, _SelectExplanation, _Explainer, IValue, _IIndex, _IType, _IRelation, QueryObjOpts, _ISequence, _INamedIndex, RegClass, Reg, TypeQuery, asType, _ArgDefDetails, BeingCreated, _FunctionDefinition, _OperatorDefinition, _IView } from '../interfaces-private';
 import { asSingleQName, ignore, isType, notNil, parseRegClass, randomString, schemaOf } from '../utils';
 import { typeSynonyms } from '../datatypes';
 import { DropFunctionStatement, BinaryOperator, QName, DataTypeDef, CreateSequenceOptions, CreateExtensionStatement, Statement } from 'pgsql-ast-parser';
@@ -486,6 +486,14 @@ export class DbSchema implements _ISchema, ISchema {
         for (const t of this._tables.values()) {
             if (!t.hidden) {
                 yield t;
+            }
+        }
+    }
+
+    *listViews(): Iterable<_IView> {
+        for (const rel of this.relsByNameCas.values()) {
+            if (rel.type === 'view') {
+                yield rel as _IView;
             }
         }
     }

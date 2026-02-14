@@ -14,7 +14,7 @@ export class View extends FilterBase implements _IView {
         return this._reg;
     }
 
-    constructor(readonly ownerSchema: _ISchema, readonly name: string, readonly selection: _ISelection) {
+    constructor(readonly ownerSchema: _ISchema, readonly name: string, readonly selection: _ISelection, readonly definition: string | null = null) {
         super(selection);
     }
 

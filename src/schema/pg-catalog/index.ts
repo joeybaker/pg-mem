@@ -17,6 +17,7 @@ import { registerCommonOperators } from './binary-operators';
 import { registerSqlFunctionLanguage } from './sql-function-language';
 import { PgProc } from './pg-proc';
 import { PgStatioUserTables } from './pg_statio_user_tables';
+import { PgViewsTable } from './pg-views';
 
 
 export function setupPgCatalog(db: _IDb) {
@@ -64,6 +65,7 @@ export function setupPgCatalog(db: _IDb) {
     new PgEnumTable(catalog).register();
     new PgSequencesTable(catalog).register();
     new PgUserTable(catalog).register();
+    new PgViewsTable(catalog).register();
 
 
     // this is an ugly hack...
@@ -121,7 +123,7 @@ export function setupPgCatalog(db: _IDb) {
         name: 'col_description',
         args: [DataType.integer, DataType.integer],
         returns: DataType.text,
-        implementation: x => 'Fake description provided by pg-mem',
+        implementation: () => null,
     });
 
     registerCommonOperators(catalog);
