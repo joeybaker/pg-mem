@@ -119,7 +119,7 @@ describe('Aggregations', () => {
             .toEqual([{
                 f: 4,
                 d: 2,
-                v: 5,
+                t: 5,
             }]);
     });
 
