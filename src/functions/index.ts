@@ -4,6 +4,7 @@ import { systemFunctions } from './system';
 import { sequenceFunctions } from './sequence-fns';
 import { numberFunctions } from './numbers';
 import { subqueryFunctions } from './subquery';
+import { jsonFunctions } from './json';
 
 
 export const allFunctions = [
@@ -13,4 +14,5 @@ export const allFunctions = [
     , ... sequenceFunctions
     , ... numberFunctions
     , ... subqueryFunctions
+    , ... jsonFunctions
 ]
