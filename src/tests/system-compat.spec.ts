@@ -39,10 +39,16 @@ describe('System functions', () => {
         expect(result.length).toBe(4);
     });
 
-    it('pg_views exists', () => {
-        // Just verify it can be queried without error
+    it('pg_views is empty when no views exist', () => {
         const result = many(`SELECT * FROM pg_catalog.pg_views`);
         expect(result).toEqual([]);
+    });
+
+    it('pg_views lists created views', () => {
+        many(`CREATE TABLE people (name text, age int);
+              CREATE VIEW minors AS SELECT name FROM people WHERE age < 18`);
+        const result = many(`SELECT schemaname, viewname FROM pg_catalog.pg_views WHERE schemaname = 'public'`);
+        expect(result).toEqual([{ schemaname: 'public', viewname: 'minors' }]);
     });
 
     it('current_setting', () => {

@@ -51,6 +51,7 @@ export interface _ISchema extends ISchema {
     getTable(table: string, nullIfNotFound?: boolean): _ITable;
     tablesCount(t: _Transaction): number;
     listTables(t?: _Transaction): Iterable<_ITable>;
+    listViews(t?: _Transaction): Iterable<_IView>;
     declareTable(table: Schema, noSchemaChange?: boolean): _ITable;
     createSequence(t: _Transaction, opts: CreateSequenceOptions | nil, name: QName | nil): _ISequence;
     /** Get functions matching this overload */
@@ -458,6 +459,7 @@ export interface _IView extends _RelationBase {
     readonly type: 'view';
     readonly db: _IDb;
     readonly selection: _ISelection;
+    readonly definition: string | null;
     drop(t: _Transaction): void;
 }
 

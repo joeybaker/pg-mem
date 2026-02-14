@@ -22,10 +22,18 @@ export class PgViewsTable extends ReadOnlyTable implements _ITable {
     }
 
     *enumerate() {
-        // Currently returns an empty set.
-        // A full implementation would iterate db.listSchemas() and list views,
-        // but the schema architecture doesn't expose view listing easily.
-        // This stub allows queries against pg_views to succeed without error.
+        for (const schema of this.db.listSchemas()) {
+            for (const view of schema.listViews()) {
+                const ret = {
+                    schemaname: schema.name,
+                    viewname: view.name,
+                    viewowner: null,
+                    definition: view.definition ?? null,
+                    [IS_PG_VIEW]: true,
+                };
+                yield setId(ret, `/schema/pg_views/${schema.name}/${view.name}`);
+            }
+        }
     }
 
     hasItem(value: any): boolean {
